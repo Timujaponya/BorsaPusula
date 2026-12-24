@@ -1,0 +1,14 @@
+.git
+.env
+.env.*
+**/.venv
+**/node_modules
+**/.next
+**/__pycache__
+**/veri_deposu
+**/*.db*
+**/test-results
+**/playwright-report
+backend/tests
+frontend/e2e
+docs
