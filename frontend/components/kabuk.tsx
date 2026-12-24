@@ -3,7 +3,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { api } from "@/lib/api";
+import { KOK } from "@/lib/kok";
 import { Arama } from "./arama";
+import { PanelBagi } from "./panel-bagi";
 import { OrtakSaglayici, useOrtak, YasalUyari } from "./ortak";
 
 const MENU = [["/", "Panel"], ["/haberler", "Haberler"], ["/tarayici", "Tarayıcı"], ["/backtest", "Backtest"], ["/portfoy", "Portföy"], ["/raporlar", "Raporlar"], ["/alarmlar", "Alarmlar"]] as const;
@@ -40,7 +42,7 @@ export function Kabuk({ children }: { children: ReactNode }) {
       <a href="#icerik" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-kart focus:p-3">İçeriğe geç</a>
       <header className="sticky top-0 z-30 border-b border-cizgi bg-kart">
         <div className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-x-5 gap-y-2 px-4 py-2.5">
-          <Link href="/" className="flex items-center gap-2 text-base font-bold no-underline"><img src="/icon.svg" alt="" width={26} height={26} />BorsaPusula</Link>
+          <Link href="/" className="flex items-center gap-2 text-base font-bold no-underline"><img src={`${KOK}/icon.svg`} alt="" width={26} height={26} />BorsaPusula</Link>
           <nav aria-label="Ana menü" className="order-3 -mx-1 flex w-full gap-0.5 overflow-x-auto lg:order-none lg:w-auto">
             {MENU.map(([h, ad]) => (
               <Link key={h} href={h} aria-current={yol === h ? "page" : undefined}
@@ -48,7 +50,7 @@ export function Kabuk({ children }: { children: ReactNode }) {
                 {ad}{h === "/alarmlar" && okunmamis > 0 && <span className="s ml-1.5 rounded-full bg-[#B91C1C] px-1.5 text-[11px] text-white" aria-label={`${okunmamis} yeni alarm`}>{okunmamis}</span>}
               </Link>))}
           </nav>
-          <div className="ml-auto flex min-w-0 flex-1 items-center gap-2 sm:max-w-xs"><Arama /><Tema /></div>
+          <div className="ml-auto flex min-w-0 flex-1 items-center gap-2 sm:max-w-xs"><Arama /><Tema /><PanelBagi /></div>
         </div>
       </header>
       <DemoSeridi />

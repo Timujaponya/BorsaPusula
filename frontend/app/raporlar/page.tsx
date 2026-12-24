@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Arama } from "@/components/arama";
 import { Baslik, Bos, Hata, Iskelet, Kart, Secim } from "@/components/ortak";
 import { api, raporUret, useApi } from "@/lib/api";
+import { KOK } from "@/lib/kok";
 import { sayi, tarihSaat } from "@/lib/bicim";
 import type { BtSecenek, Rapor, ZamanlamaAyar, ZamanlamaDurum } from "@/lib/tipler";
 
@@ -36,8 +37,8 @@ export default function Raporlar() {
       </div>
       <Kart baslik="Arşiv">{hata ? <Hata metin={hata} tekrar={yenile} /> : !veri ? <Iskelet h={120} /> : !veri.length ? <Bos>Henüz rapor üretmediniz.</Bos> :
         <div className="tablo-kap"><table className="tablo" data-testid="arsiv"><thead><tr><th>Dosya</th><th>Tür</th><th className="r">Sayfa</th><th className="r">Boyut</th><th>Oluşturuldu</th><th /></tr></thead><tbody>{veri.map((r) => (
-          <tr key={r.id}><td><a className="bag" href={`/api/raporlar/${r.id}/dosya?indir=false`} target="_blank" rel="noopener">{r.dosya}</a>{r.demo && <span className="rozet ml-2 text-notr">DEMO</span>}</td><td>{TUR[r.tur]?.[0] ?? r.tur}</td><td className="r">{r.sayfa}</td><td className="r">{sayi(r.boyut / 1024, 0)} KB</td><td className="s">{tarihSaat(r.olusturuldu)}</td>
-            <td className="r"><a className="dugme !px-2.5 !py-1" href={`/api/raporlar/${r.id}/dosya`} download>İndir</a> <button className={`dugme !px-2.5 !py-1 ${emin === r.id ? "!border-neg text-neg" : ""}`} aria-label={`${r.dosya} raporunu ${emin === r.id ? "silmeyi onayla" : "sil"}`} onBlur={() => setEmin(undefined)} onClick={() => (emin === r.id ? sil(r.id) : setEmin(r.id))}>{emin === r.id ? "Emin misiniz?" : "Sil"}</button></td></tr>))}</tbody></table></div>}</Kart>
+          <tr key={r.id}><td><a className="bag" href={`${KOK}/api/raporlar/${r.id}/dosya?indir=false`} target="_blank" rel="noopener">{r.dosya}</a>{r.demo && <span className="rozet ml-2 text-notr">DEMO</span>}</td><td>{TUR[r.tur]?.[0] ?? r.tur}</td><td className="r">{r.sayfa}</td><td className="r">{sayi(r.boyut / 1024, 0)} KB</td><td className="s">{tarihSaat(r.olusturuldu)}</td>
+            <td className="r"><a className="dugme !px-2.5 !py-1" href={`${KOK}/api/raporlar/${r.id}/dosya`} download>İndir</a> <button className={`dugme !px-2.5 !py-1 ${emin === r.id ? "!border-neg text-neg" : ""}`} aria-label={`${r.dosya} raporunu ${emin === r.id ? "silmeyi onayla" : "sil"}`} onBlur={() => setEmin(undefined)} onClick={() => (emin === r.id ? sil(r.id) : setEmin(r.id))}>{emin === r.id ? "Emin misiniz?" : "Sil"}</button></td></tr>))}</tbody></table></div>}</Kart>
 
     </div>
   );

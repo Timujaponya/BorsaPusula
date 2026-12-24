@@ -5,6 +5,7 @@ import { Arama } from "@/components/arama";
 import { Dagilim } from "@/components/grafikler";
 import { Baslik, Bos, Degisim, Hata, Iskelet, Kart, Kpi, SiraliTablo, type Kolon } from "@/components/ortak";
 import { api, raporUret, useApi } from "@/lib/api";
+import { KOK } from "@/lib/kok";
 import { isaretli, para, sayi, sayiOku, tarih, ton, yuzde } from "@/lib/bicim";
 import type { Aktarim, Portfoy, PortfoyIslem, PozSatir } from "@/lib/tipler";
 
@@ -93,7 +94,7 @@ function DosyaAktar({ tamam }: { tamam: () => void }) {
     setIs(false);
   };
   return (
-    <Kart baslik="Midas CSV / Excel Aktar" sag={<a className="bag text-[13px]" href="/api/portfoy/sablon.csv" download>Örnek şablonu indir</a>}>
+    <Kart baslik="Midas CSV / Excel Aktar" sag={<a className="bag text-[13px]" href={`${KOK}/api/portfoy/sablon.csv`} download>Örnek şablonu indir</a>}>
       <p className="mb-3 text-[13px] text-ikincil">Dosyada tarih, sembol, al/sat, adet ve fiyat sütunları olmalı. Önce ön izleme gösterilir, onaylamadan hiçbir işlem kaydedilmez.</p>
       <input ref={giris} type="file" accept=".csv,.txt,.xlsx" aria-label="İşlem dosyası" className="girdi" onChange={(e) => { const d = e.target.files?.[0]; setDosya(d); setOn(undefined); if (d) void yolla(d, false); }} />
       {on && dosya && <div className="mt-3" data-testid="onizleme"><p><b>{on.satirlar.length}</b> işlem okundu{on.atlanan ? `, ${on.atlanan} satır (iptal, temettü vb.) atlandı` : ""}{on.hatalar.length ? `, ${on.hatalar.length} satır okunamadı` : ""}.</p>

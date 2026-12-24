@@ -58,7 +58,7 @@ Portföy ekranından CSV veya XLSX yükleyin. Sütun adları otomatik eşlenir; 
 - **ABD resmi bildirimleri (SEC) için bir adım gerekir:** SEC, otomatik isteklerde iletişim bilgisi ister. `.env` dosyasında `SEC_USER_AGENT=Ad Soyad eposta@ornek.com` yazın; bu bilgi yalnızca SEC'e gönderilir. Yazılmazsa SEC bölümü boş kalır, uygulamanın geri kalanı çalışır.
 - FAVÖK, son dört çeyreğin esas faaliyet kârı ile amortismanının toplamıdır; dört çeyrek eksikse Yahoo'nun kendi değeri kullanılır.
 - Alarmlar ve haftalık raporlar yalnızca uygulama açıkken çalışır.
-- Uygulama tek kullanıcı içindir, oturum açma yoktur ve yalnızca kendi bilgisayarınızdan erişilir. İnternete açmayın.
+- Uygulama tek kullanıcı içindir, oturum açma yoktur bu yüzden doğrudan internete açılmaz. Sunucuda yalnızca giriş isteyen bir ağ geçidinin arkasında çalıştırın: [Sunucuda yayın](docs/YAYIN.md).
 - Portföy, önbellek ve raporlar `backend/veri_deposu` klasöründe tutulur; `.env` ve bu klasör depoya girmez. Yedek için bu klasörü kopyalayın.
 
 ## Geliştirme
@@ -79,4 +79,4 @@ Tarayıcı testleri demo veriyle, geçici bir klasörde çalışır. Chromium ba
 
 **Başka bir veri kaynağı eklemek:** `backend/borsapusula/veri/arayuz.py` içindeki `VeriSaglayici` sınıfının `mumlar` ve `temel` yöntemlerini uygulayın, sınıfı `veri/servis.py` içindeki `SAGLAYICILAR` sözlüğüne ekleyin ve `.env` dosyasında `VERI_SAGLAYICI` değerini değiştirin.
 
-Belgeler: [Planlama](docs/PLANLAMA.md) · [Tasarım ve kurallar](docs/TASARIM_VE_KURALLAR.md)
+Belgeler: [Sunucuda yayın](docs/YAYIN.md) · [Planlama](docs/PLANLAMA.md) · [Tasarım ve kurallar](docs/TASARIM_VE_KURALLAR.md)

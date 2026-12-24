@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Dagilim, Mini } from "@/components/grafikler";
 import { Baslik, Bos, Degisim, HaberRozet, Hata, Iskelet, Kart, Rozet } from "@/components/ortak";
 import { useApi } from "@/lib/api";
+import { KOK } from "@/lib/kok";
 import { isaretli, para, sayi, tarih, tarihSaat, ton } from "@/lib/bicim";
 import type { Haber, HaberPaketi, IzlemeSatir, Portfoy, Rapor, SeritOge } from "@/lib/tipler";
 
@@ -38,7 +39,7 @@ export default function Panel() {
           </Kart>
           <Kart baslik="Son Raporlar" sag={<Link className="bag text-[13px]" href="/raporlar">Tümü →</Link>}>
             {rapor.hata ? <Hata metin={rapor.hata} tekrar={rapor.yenile} /> : !rapor.veri ? <Iskelet h={60} /> : !rapor.veri.length ? <p className="text-ikincil">Henüz rapor üretilmedi.</p> :
-              <ul className="grid gap-2 text-[13px]">{rapor.veri.slice(0, 4).map((r) => <li key={r.id} className="min-w-0"><a className="bag block truncate" href={`/api/raporlar/${r.id}/dosya?indir=false`} target="_blank" rel="noopener">{r.dosya}</a><span className="s text-xs text-ikincil">{tarihSaat(r.olusturuldu)}</span></li>)}</ul>}
+              <ul className="grid gap-2 text-[13px]">{rapor.veri.slice(0, 4).map((r) => <li key={r.id} className="min-w-0"><a className="bag block truncate" href={`${KOK}/api/raporlar/${r.id}/dosya?indir=false`} target="_blank" rel="noopener">{r.dosya}</a><span className="s text-xs text-ikincil">{tarihSaat(r.olusturuldu)}</span></li>)}</ul>}
           </Kart>
         </div>
       </div>
