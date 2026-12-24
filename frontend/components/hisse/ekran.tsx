@@ -7,6 +7,8 @@ import { Degisim, Hata, isikTon, Iskelet, Kart, OK, Terim } from "../ortak";
 import { GrafikSekmesi } from "./grafik";
 import { BacktestSekmesi, HaberSekmesi, PerformansSekmesi, SinyalSekmesi, TemelSekmesi } from "./sekmeler";
 
+/** "-%12" ifadesinin satır sonunda bölünmesini önler. */
+const bitisik = (m: string) => m.replace(/([+-])%/g, "$1\u2060%");
 const SEKMELER: [Sekme, string][] = [["grafik", "Grafik ve İşlem Planı"], ["sinyaller", "Sinyal Matrisi ve Pivotlar"], ["performans", "Performans ve Risk"], ["backtest", "Backtest"], ["temel", "Temel ve Rakipler"], ["haberler", "Haberler"]];
 
 export function HisseEkrani({ kod }: { kod: string }) {
@@ -126,14 +128,14 @@ function KararPaneli({ a, git }: { a: Analiz; git: (s: Sekme) => void }) {
         {([["Artılar (+)", a.artilar, "+", "text-poz"], ["Eksiler (-)", a.eksiler, "-", "text-neg"]] as const).map(([ad, l, isaret, ton]) => (
           <Kart key={ad} baslik={<span className={ton}>{ad}</span>}>
             <ul className="grid gap-2.5">{l.map((m) => (
-              <li key={m.metin} className="grid grid-cols-[16px_1fr_auto] gap-2"><b className={`s ${ton}`} aria-hidden>{isaret}</b><span>{m.metin}</span>
+              <li key={m.metin} className="grid grid-cols-[16px_1fr_auto] gap-2"><b className={`s ${ton}`} aria-hidden>{isaret}</b><span>{bitisik(m.metin)}</span>
                 <button className="bag self-start text-[13px]" onClick={() => git(m.sekme)}>Detay →</button></li>))}
               {!l.length && <li className="text-ikincil">Öne çıkan bir madde bulunmadı.</li>}</ul>
           </Kart>))}
       </div>
       <Kart className="!border-ai/40" baslik={y?.kaynak === "ai" ? "Yapay Zeka Özeti" : "Özet Yorum"} sag={y?.model && <span className="text-xs text-ikincil">{y.model}</span>}>
         {!y ? <Iskelet h={48} /> : <>
-          <p className="max-w-4xl">{y.ozet}</p>
+          <p className="max-w-4xl">{bitisik(y.ozet)}</p>
           {y.kaynak === "ai" && <div className="mt-3 grid gap-4 md:grid-cols-2">{([["Boğa senaryosu", y.boga, "+", "text-poz"], ["Ayı senaryosu", y.ayi, "-", "text-neg"]] as const).map(([ad, l, i, t]) => <div key={ad}><b className={t}>{ad}</b><ul>{l.map((m) => <li key={m}><span className={`s ${t}`}>{i} </span>{m}</li>)}</ul></div>)}</div>}
           {y.uyari && <p className="mt-2 text-xs text-notr">! {y.uyari}</p>}
         </>}

@@ -68,11 +68,12 @@ _Y = lambda v: b.yuzde(v, False)  # noqa: E731
 _YI = b.yuzde
 
 
-def _tanimlar(piyasa: str):
+def _tanimlar(piyasa: str, tablo_pb: str = "TRY"):
     tr = piyasa == "BIST"
     fk = [5, 10, 18, 35] if tr else [10, 18, 30, 50]
     fdf = [4, 7, 12, 20] if tr else [8, 13, 20, 32]
-    buy = [0, 0.25, 0.45, 0.8] if tr else [-0.05, 0.04, 0.12, 0.25]
+    # TL tablolarda enflasyon payı aranır; dolar veya avro raporlayan BIST şirketinde aranmaz.
+    buy = [0, 0.25, 0.45, 0.8] if tr and tablo_pb == "TRY" else [-0.05, 0.04, 0.12, 0.25]
     azalan, artan = [100, 75, 45, 10], [10, 45, 75, 100]
     return [
         ("fk", "F/K", "F/K", "Değerleme", _X, fk, azalan),
@@ -98,7 +99,7 @@ GRUP_AGIRLIK = {"Değerleme": 0.30, "Kârlılık": 0.30, "Borçluluk": 0.20, "B�
 def karne(o: dict, piyasa: str, finansal: bool) -> dict:
     """Her oran doğrusal ara değerlemeyle 0-100 puanlanır; eksik oran ortalamaya katılmaz."""
     kalemler = []
-    for anahtar, ad, terim, grup, bicim, esik, puan in _tanimlar(piyasa):
+    for anahtar, ad, terim, grup, bicim, esik, puan in _tanimlar(piyasa, o.get("finansal_pb") or "TRY"):
         v = o.get(anahtar)
         p = float(np.interp(v, esik, puan)) if v is not None else None
         # Bankalarda FAVÖK, net borç ve cari oran anlamlı değildir.

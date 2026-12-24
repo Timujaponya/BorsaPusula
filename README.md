@@ -55,6 +55,8 @@ Portföy ekranından CSV veya XLSX yükleyin. Sütun adları otomatik eşlenir; 
 
 - Yahoo Finance verisi gecikmelidir ve resmi bir hizmet güvencesi yoktur. Kaynağa ulaşılamazsa son kayıt "eski kayıt" uyarısıyla gösterilir.
 - KAP bildirimleri kap.org.tr sitesinin belgelenmemiş uç noktalarından okunur; site değişirse uyarlama gerekebilir. Ulaşılamayan kaynaklar haber ekranında adıyla belirtilir.
+- **ABD resmi bildirimleri (SEC) için bir adım gerekir:** SEC, otomatik isteklerde iletişim bilgisi ister. `.env` dosyasında `SEC_USER_AGENT=Ad Soyad eposta@ornek.com` yazın; bu bilgi yalnızca SEC'e gönderilir. Yazılmazsa SEC bölümü boş kalır, uygulamanın geri kalanı çalışır.
+- FAVÖK, son dört çeyreğin esas faaliyet kârı ile amortismanının toplamıdır; dört çeyrek eksikse Yahoo'nun kendi değeri kullanılır.
 - Alarmlar ve haftalık raporlar yalnızca uygulama açıkken çalışır.
 - Uygulama tek kullanıcı içindir, oturum açma yoktur ve yalnızca kendi bilgisayarınızdan erişilir. İnternete açmayın.
 - Portföy, önbellek ve raporlar `backend/veri_deposu` klasöründe tutulur; `.env` ve bu klasör depoya girmez. Yedek için bu klasörü kopyalayın.

@@ -87,7 +87,10 @@ def teyit_et(haberler: list[dict]) -> list[dict]:
         if p is None:
             p = duygu.puanla(h["baslik"], h.get("ozet") or "")
         konu, ufuk = duygu.konu_ufuk(h["baslik"] + " " + (h.get("ozet") or ""))
-        yeni = {**h, "rozet": rozet, "teyitli": rozet in ("RESMİ", "ANA AKIM TEYİTLİ"), "kaynak_sayisi": len(gruplar),
+        rutin = h["katman"] == RESMI and duygu.rutin(h["baslik"])
+        if rutin:
+            p, konu = 0, duygu.RUTIN_KONU
+        yeni = {**h, "rutin": rutin, "rozet": rozet, "teyitli": rozet in ("RESMİ", "ANA AKIM TEYİTLİ"), "kaynak_sayisi": len(gruplar),
                 "katman_ad": KATMAN_AD[h["katman"]], "duygu": p, "duygu_etiket": duygu.etiket(p), "konu": konu, "ufuk": ufuk,
                 "agirlik": AGIRLIK[rozet]}
         yeni["ozet_tr"] = ozet_tr(yeni)
@@ -109,9 +112,12 @@ def ozetle(haberler: list[dict], simdi: datetime) -> dict:
     """Güven ve tazelik ağırlıklı duygu ortalaması. Yarılanma süresi 10 gündür."""
     pay = payda = 0.0
     olumsuz_resmi = False
-    for h in haberler:
+    tekil = {}  # her gün aynı başlıkla gelen bildirim (ör. günlük geri alım) bir kez, en yenisiyle sayılır
+    for h in sorted(haberler, key=lambda x: x["zaman"]):
+        tekil[(h.get("kaynak"), sade(h.get("baslik") or ""))] = h
+    for h in tekil.values():
         yas = max(0.0, (simdi - datetime.fromisoformat(h["zaman"])).total_seconds() / 86400)
-        if yas > 45:
+        if yas > 45 or h.get("rutin"):
             continue
         # Nötr resmi bildirimler (rutin formlar) ortalamayı ezmesin diye düşük ağırlıkla girer.
         a = h["agirlik"] * 0.5 ** (yas / 10) * (0.35 if abs(h["duygu"]) < 20 else 1)
@@ -131,7 +137,7 @@ def habersiz_hareketler(df: pd.DataFrame, haberler: list[dict], kapsam_basi: str
     g = df.close.pct_change()
     # Eşik yalnız o günden önceki 60 günün oynaklığından gelir.
     sapma, hacim = g.shift().rolling(60).std(), df.volume.shift().rolling(20).mean()
-    gunler = {datetime.fromisoformat(h["zaman"]).astimezone(b.TRT).date() for h in haberler}
+    gunler = {datetime.fromisoformat(h["zaman"]).astimezone(b.TRT).date() for h in haberler if not h.get("rutin")}
     sonuc = []
     for t in df.index[df.index >= pd.Timestamp(kapsam_basi, tz="UTC")]:
         if not (abs(g[t]) > 2.5 * sapma[t] and hacim[t] > 0 and df.volume[t] > 1.8 * hacim[t]):

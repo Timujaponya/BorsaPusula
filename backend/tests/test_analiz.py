@@ -156,3 +156,11 @@ def test_eksik_sutun_ve_yetersiz_veri():
 def test_emniyet_kurallari():
     assert karar.birlesik({"teknik": 35.0, "temel": 95.0, "risk": 90.0, "haber": 90.0})["karar"] == "BEKLE"
     assert karar.birlesik(dict.fromkeys(karar.AGIRLIK, 70.0), olumsuz_resmi_haber=True)["karar"] == "BEKLE"
+
+
+def test_dolar_raporlayan_bist_sirketinde_enflasyon_esigi_uygulanmaz():
+    from borsapusula.analiz import temel
+    def puan(pb):
+        k = temel.karne({"ciro_buyume": 0.193, "finansal_pb": pb}, "BIST", False)["kalemler"]
+        return next(x["puan"] for x in k if x["anahtar"] == "ciro_buyume")
+    assert puan("TRY") < 45 < 75 < puan("USD")

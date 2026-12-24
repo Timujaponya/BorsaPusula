@@ -53,6 +53,15 @@ def _isi_renk(v):
     return f"rgba({'4,120,87' if v >= 0 else '185,28,28'},{a:.2f})"
 
 
+def _one_cikan(haberler: list[dict], n: int = 9) -> list[dict]:
+    """Otomatik borsa duyuruları ve her gün yinelenen başlıklar rapora alınmaz; en yeni haberler kalır."""
+    tekil = {}
+    for h in haberler:
+        if not h.get("rutin"):
+            tekil.setdefault(h["baslik"], h)
+    return list(tekil.values())[:n]
+
+
 @lru_cache
 def _ortam() -> Environment:
     o = Environment(loader=FileSystemLoader(_KLASOR / "sablonlar"), autoescape=select_autoescape(["html"]), trim_blocks=True)
@@ -61,7 +70,7 @@ def _ortam() -> Environment:
         isi=lambda v: b.YOK if v is None else f"{'+' if v > 0 else ''}{b.sayi(v * 100, 1)}", isi_renk=_isi_renk,
         isaretli=lambda v: b.YOK if v is None else ("+" if v > 0 else "") + b.sayi(v, 0),
         isaretli_para=lambda v: b.YOK if v is None else ("+" if v > 0 else "") + b.para(v, "TRY", 0),
-        adet=lambda v: b.sayi(v, 0 if abs(v - round(v)) < 1e-9 else 4))
+        one_cikan=_one_cikan, adet=lambda v: b.sayi(v, 0 if abs(v - round(v)) < 1e-9 else 4))
     return o
 
 
@@ -88,7 +97,8 @@ def html_pdf(html: str) -> tuple[bytes, list[dict]]:
         from playwright.sync_api import sync_playwright
         with _kilit, tempfile.TemporaryDirectory() as d, sync_playwright() as p:
             yol = Path(d) / "rapor.html"
-            yol.write_text(html, encoding="utf-8")
+            # "-%12" ifadesi satır sonunda eksi işaretinden bölünmesin.
+            yol.write_text(re.sub(r"([+-])%(?=\d)", "\\1\u2060%", html), encoding="utf-8")
             sec = {"executable_path": ayarlar().chromium_yolu} if ayarlar().chromium_yolu else {}
             t = p.chromium.launch(**sec)
             try:
@@ -148,7 +158,7 @@ def _mum(a: dict, df: pd.DataFrame, mum: int, yuk: float, tam: bool) -> Markup:
     bb = ind.bollinger(c)
     sv = [(x["fiyat"], "Destek", g.YESIL) for x in a["destek_direnc"]["destek"][:2]] \
         + [(x["fiyat"], "Direnç", g.KIRMIZI) for x in a["destek_direnc"]["direnc"][:2]] if tam else []
-    haber = {b._dt(h["zaman"]).date().isoformat() for h in a["haber"]["haberler"]} if tam else set()
+    haber = {b._dt(h["zaman"]).date().isoformat() for h in a["haber"]["haberler"] if not h.get("rutin")} if tam else set()
     return Markup(g.mum_grafigi(df, {g.EMA20: ind.ema(c, 20), g.EMA50: ind.ema(c, 50), g.EMA200: ind.ema(c, 200)},
                                 (bb.ust, bb.alt) if tam else None, sv, _supertrend_isaretleri(df, mum) if tam else [],
                                 a["para_birimi"], haber, mum, yuk=yuk))
@@ -172,7 +182,7 @@ def hisse_html(kod: str, tur: str = "kapsamli", strateji: str = "ema") -> tuple[
         sayfalar = [m.ozet_kart(a, y, {"kisa_mum": _mum(a, df, 120, 165, False)})]
         rapor_adi = "Tek Sayfa Özet Kart"
     else:
-        cevir = yorum.basliklari_cevir([h["baslik"] for h in a["haber"]["haberler"][:9]]) if a["piyasa"] == "ABD" else {}
+        cevir = yorum.basliklari_cevir([h["baslik"] for h in _one_cikan(a["haber"]["haberler"])]) if a["piyasa"] == "ABD" else {}
         a = {**a, "haber": {**a["haber"], "haberler": [{**h, "baslik_tr": cevir.get(h["baslik"])} for h in a["haber"]["haberler"]]}}
         bes = df.close[df.index >= df.index[-1] - pd.DateOffset(years=5)]
         try:

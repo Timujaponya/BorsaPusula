@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 import pandas as pd
 import pytest
@@ -115,3 +115,50 @@ def test_habersiz_hareket(df):
     assert [x["tarih"] for x in r] == [t.date().isoformat()]
     assert guven.habersiz_hareketler(d, [{"zaman": t.isoformat()}], bas) == []
     assert guven.habersiz_hareketler(d, [], None) == []  # tarama yapılamadıysa iddia da yok
+
+
+# --- Canlı kaynaklarda görülen yanlış eşleşmeler ---
+
+@pytest.mark.parametrize("baslik,isaret", [
+    ("Türk Hava Yolları ödülü yedinci kez kazandı", 0), ("Fabrikada iş kazası", -1), ("Dünyanın en büyük terminali", 0),
+    ("Şirketin cirosu büyüdü", 1), ("Ortaklar arasında anlaşmazlık", 0), ("Fitch şirketin kredisinde not artırdı", 1),
+])
+def test_kok_karismasi(baslik, isaret):
+    p = duygu.puanla(baslik)
+    assert (p > 0) - (p < 0) == isaret
+
+
+def test_konu_karismasi():
+    assert duygu.konu_ufuk("Cezayir Hava Yolları ile iş birliği")[0] == "Genel"
+    assert duygu.konu_ufuk("Futbol Federasyonu ile sponsorluk")[0] == "Genel"
+
+
+def test_rutin_borsa_duyurusu_puani_ve_karari_etkilemez():
+    ham = toplayici.kap_donustur([{"publishDate": "15.12.2026 12:09:00", "disclosureIndex": 1, "title": "SPK İşlem Yasağı Nedeniyle Pay Duyurusu",
+                                   "summary": "SPK İşlem Yasağı Nedeniyle Pay Duyurusu"}], coz("THYAO"))
+    h = guven.teyit_et(guven.filtrele(ham)[0])
+    assert h[0]["baslik"] == "SPK İşlem Yasağı Nedeniyle Pay Duyurusu (THYAO)"
+    assert h[0]["duygu"] == 0 and h[0]["konu"] == duygu.RUTIN_KONU
+    o = guven.ozetle(h, datetime.fromisoformat("2026-12-16T00:00:00+00:00"))
+    assert o["puan"] is None and not o["olumsuz_resmi"]
+
+
+def test_her_gun_yinelenen_bildirim_bir_kez_sayilir():
+    k = [h("Payların Geri Alınmasına İlişkin Bildirim: Günlük Pay Geri Alım İşlemleri", f"https://www.kap.org.tr/tr/Bildirim/{n}", gun=n)
+         for n in range(1, 11)]
+    liste = guven.teyit_et(guven.filtrele(k)[0])
+    assert len(liste) == 10 and liste[0]["duygu"] == 60
+    assert guven.ozetle(liste, AN)["skor"] == guven.ozetle(liste[:1], AN)["skor"]
+
+
+def test_istegi_reddeden_kaynak_bir_sure_yeniden_denenmez(monkeypatch):
+    import httpx
+    monkeypatch.setattr(toplayici, "_engelli", {})
+    sayac = []
+
+    def red(_):
+        sayac.append(1)
+        i = httpx.Request("GET", "https://www.sec.gov/")
+        raise httpx.HTTPStatusError("403", request=i, response=httpx.Response(403, request=i))
+    assert [toplayici._guvenli("SEC EDGAR", red, coz(k))[2] for k in ("AAPL", "MSFT")] == [False, False]
+    assert len(sayac) == 1

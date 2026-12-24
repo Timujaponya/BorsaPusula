@@ -7,7 +7,7 @@ from ..semboller import sade
 # (kök/ifade, ağırlık). Türkçe ekler için kelime başı eşleşmesi kullanılır.
 _OLUMLU = {
     "rekor": 2, "artir": 1, "artt": 1, "artis": 1, "yuksel": 1, "buyu": 1, "kar acikla": 1, "net kar": 1, "temettu": 1.5,
-    "kar pay": 1.5, "geri alim": 1.5, "pay geri": 1.5, "yeni is iliskisi": 2, "sozlesme imza": 2, "ihale kazan": 2,
+    "kar pay": 1.5, "geri al": 1.5, "yeni is iliskisi": 2, "sozlesme imza": 2, "ihale kazan": 2,
     "siparis": 1.5, "anlasma": 1.5, "not artir": 2, "hedef fiyat yuksel": 2, "beklentileri as": 2, "beklentinin uzerinde": 2,
     "bedelsiz": 1, "onay": 1, "yatirim tesvik": 1.5, "toparlan": 1, "guclu": 1,
     "beat": 2, "beats": 2, "surge": 2, "soar": 2, "jump": 1.5, "rise": 1, "rises": 1, "gain": 1, "rally": 1.5, "record": 1.5,
@@ -22,14 +22,21 @@ _OLUMSUZ = {
     "downgrade": 2, "lawsuit": 1.5, "probe": 2, "investigation": 2, "recall": 1.5, "layoff": 1.5, "fraud": 3, "bankruptcy": 3,
     "weak": 1, "loss": 1.5, "losses": 1.5, "warns": 1.5, "warning": 1.5, "fine": 1, "fined": 2, "antitrust": 1.5, "halt": 1.5, "tariff": 1,
 }
-_TERS = re.compile(r"\b(degil|yalanla\w*|son buldu|iptal edildi|denies|not|avoids|ends)\b")
+# "not" İngilizce olumsuzluktur; Türkçe kredi notu haberlerinde ("not artırdı") ters çevirmez.
+_TERS = re.compile(r"\b(degil|yalanla\w*|son buldu|denies|not(?! (?:artir|indir|gorunum))|avoids|ends)\b")
+# Benzer yazılan ama farklı anlamlı kelimeler köke takılmasın: kaza/kazandı, ceza/Cezayir, büyü/büyük, anlaşma/anlaşmazlık.
+_HARIC = {"geri al": r"(?=im|in)", "kaza": r"(?!n)", "ceza": r"(?!yir)", "buyu": r"(?!k)", "anlasma": r"(?!z)"}
+# Şirketin kendisiyle ilgili olmayan otomatik borsa ve takas duyuruları.
+_RUTIN = re.compile(r"spk islem yasagi nedeniyle|viop islem iptal|temerrut islemi|devre kesici|kamuyu aydinlatma platformu duyurusu|"
+                    r"islem sirasi|brut takas|aciga satis|tertip birlestirme|endeks sirketleri")
+RUTIN_KONU = "Borsa duyurusu"
 
 
 def _desen(kok: str) -> re.Pattern:
     # İngilizce kısa kelimelerde tam kelime, Türkçe köklerde ek kabul edilir.
     ing = kok in {"beat", "beats", "rise", "rises", "gain", "cut", "cuts", "fall", "falls", "miss", "misses", "drop", "fine",
                   "fined", "loss", "losses", "wins", "tops", "jump", "sink", "halt", "record", "strong", "weak", "growth", "raised", "raises"}
-    return re.compile(rf"\b{re.escape(kok)}{r's?' if ing else ''}{r'\b' if ing else ''}")
+    return re.compile(rf"\b{re.escape(kok)}{r's?' if ing else ''}{r'\b' if ing else ''}{_HARIC.get(kok, '')}")
 
 
 _KURAL = [(_desen(sade(k)), a) for k, a in _OLUMLU.items()] + [(_desen(sade(k)), -a) for k, a in _OLUMSUZ.items()]
@@ -40,13 +47,18 @@ _KONULAR = [
     (r"temettu|kar pay|dividend", "Temettü", "Kısa Vade"),
     (r"geri alim|geri alinmasi|buyback|repurchase", "Hisse geri alımı", "Kısa Vade"),
     (r"form 4|insider|pay alim satim bildirimi|iceriden", "İçeriden alım-satım", "Kısa Vade"),
+    (r"pay disinda sermaye piyasasi|borclanma arac|kira sertifika|tahvil", "Borçlanma", "Uzun Vade"),
     (r"sozlesme|is iliskisi|ihale|siparis|contract|deal|order", "Sözleşme / sipariş", "Uzun Vade"),
     (r"sermaye art|bedelsiz|bedelli|birlesme|devral|acquir|merger", "Sermaye ve birleşme", "Uzun Vade"),
-    (r"dava|sorusturma|ceza|lawsuit|probe|investigation|antitrust|fine", "Hukuk ve düzenleme", "Uzun Vade"),
+    (r"dava|sorusturma|ceza(?!yir)|lawsuit|probe|investigation|antitrust|fined?\b", "Hukuk ve düzenleme", "Uzun Vade"),
     (r"hedef fiyat|not artir|not indir|upgrade|downgrade|price target|analyst", "Analist görüşü", "Kısa Vade"),
-    (r"faiz|enflasyon|fed|tcmb|interest rate|inflation|tariff", "Makro", "Uzun Vade"),
+    (r"faiz|enflasyon|fed\b|tcmb|interest rate|inflation|tariff", "Makro", "Uzun Vade"),
 ]
 _KONU = [(re.compile(rf"\b(?:{d})"), ad, ufuk) for d, ad, ufuk in _KONULAR]
+
+
+def rutin(baslik: str) -> bool:
+    return bool(_RUTIN.search(sade(baslik)))
 
 
 def puanla(baslik: str, ozet: str = "") -> int:

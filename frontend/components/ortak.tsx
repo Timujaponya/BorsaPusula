@@ -34,10 +34,10 @@ export function Terim({ ad, children }: { ad: string; children?: ReactNode }) {
     if (!yer) return;
     const kapat = () => setYer(null);
     const tus = (e: KeyboardEvent) => e.key === "Escape" && kapat();
-    window.addEventListener("scroll", kapat, true);
+    window.addEventListener("scroll", ac, true); // kaydırmada düğmeyi izler
     window.addEventListener("keydown", tus);
-    return () => { window.removeEventListener("scroll", kapat, true); window.removeEventListener("keydown", tus); };
-  }, [yer]);
+    return () => { window.removeEventListener("scroll", ac, true); window.removeEventListener("keydown", tus); };
+  }, [!yer]);
   return (
     <span className="whitespace-nowrap">
       {children ?? ad}

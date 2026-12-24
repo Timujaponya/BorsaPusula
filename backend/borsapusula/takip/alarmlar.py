@@ -8,6 +8,7 @@ import logging
 
 from .. import bicim as b
 from ..analiz.hisse import hisse_analizi
+from ..haber.duygu import RUTIN_KONU
 from ..hatalar import PusulaHatasi
 from ..semboller import coz
 from ..vt import baglan
@@ -85,7 +86,8 @@ def degerlendir(alarm: dict, a: dict) -> tuple[str | None, str | None]:
         ileti = f"{kisa} birleşik kararı {onceki} iken {yeni} oldu (puan {a['karar']['puan'] or b.YOK})." if onceki and onceki != yeni else None
         return json.dumps(yeni), ileti
     # Resmi haber: rutin (nötr ve genel) bildirimler alarm üretmez.
-    kritik = [h for h in a["haber"]["haberler"] if h["rozet"] == "RESMİ" and (abs(h["duygu"]) >= 20 or h["konu"] not in ("Genel", "Makro"))]
+    onemsiz = ("Genel", "Makro", "Borçlanma", RUTIN_KONU)
+    kritik = [h for h in a["haber"]["haberler"] if h["rozet"] == "RESMİ" and (abs(h["duygu"]) >= 20 or h["konu"] not in onemsiz)]
     son = max((h["zaman"] for h in kritik), default="")
     if onceki is None:
         return json.dumps(son), None

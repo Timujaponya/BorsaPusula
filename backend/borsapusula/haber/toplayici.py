@@ -3,6 +3,7 @@
 import calendar
 import logging
 import re
+import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
 from html import unescape
@@ -14,7 +15,7 @@ import pandas as pd
 
 from ..ayarlar import ayarlar
 from ..bicim import TRT, simdi
-from ..semboller import EVREN, Sembol, coz
+from ..semboller import EVREN, Sembol, coz, sade
 from ..veri import onbellek
 from ..veri.servis import servis
 from . import guven
@@ -102,7 +103,7 @@ def kap_donustur(satirlar: list[dict], s: Sembol) -> list[dict]:
         if not zaman or not no:
             continue
         konu, ozet = (r.get("subject") or r.get("title") or "KAP bildirimi").strip(), (r.get("summary") or "").strip()
-        sonuc.append({"baslik": f"{konu}: {ozet}" if ozet else f"{konu} ({s.kisa})", "ozet": "",
+        sonuc.append({"baslik": f"{konu}: {ozet}" if ozet and sade(ozet) != sade(konu) else f"{konu} ({s.kisa})", "ozet": "",
                       "url": f"https://www.kap.org.tr/tr/Bildirim/{no}", "zaman": zaman.astimezone(UTC).isoformat(), "sembol": s.kod})
     return sonuc
 
@@ -198,10 +199,20 @@ def _demo(s: Sembol) -> list[dict]:
     return [{"baslik": x, "url": u, "ozet": "", "zaman": (an - timedelta(days=g)).isoformat(), "sembol": s.kod} for g, u, x in kayit]
 
 
+_BEKLEME_SN = 600
+_engelli: dict[str, float] = {}
+
+
 def _guvenli(ad: str, fn, *a) -> tuple[str, list[dict], bool]:
+    """Kaynak isteği reddederse (403/429) bir süre yeniden denenmez; toplu tarama siteyi zorlamaz."""
+    anahtar = a[0] if a and isinstance(a[0], str) else ad
+    if time.monotonic() < _engelli.get(anahtar, 0):
+        return ad, [], False
     try:
         return ad, fn(*a), True
     except Exception as e:
+        if isinstance(e, httpx.HTTPStatusError) and e.response.status_code in (403, 429):
+            _engelli[anahtar] = time.monotonic() + _BEKLEME_SN
         log.warning("Haber kaynağı %s alınamadı: %s", ad, e)
         return ad, [], False
 
@@ -223,7 +234,9 @@ def hisse_haberleri(s: Sembol, df: pd.DataFrame | None = None) -> dict:
             sonuclar = list(h.map(lambda i: _guvenli(*i), isler))
     ham = [x for _, liste, _ in sonuclar for x in liste]
     temiz, elenen = guven.filtrele(ham)
-    haberler = guven.teyit_et([h for h in temiz if guven.ilgili(h, s)])
+    # Arama akışları yıllar öncesinin haberini de döndürebilir.
+    sinir = (an - timedelta(days=KAPSAM_GUN)).astimezone(UTC).isoformat()
+    haberler = guven.teyit_et([h for h in temiz if h["zaman"] >= sinir and guven.ilgili(h, s)])
     resmi_tamam = any(ad == resmi_ad and ok for ad, _, ok in sonuclar)
     kapsam = (an.date() - timedelta(days=KAPSAM_GUN)).isoformat() if resmi_tamam else None
     return {

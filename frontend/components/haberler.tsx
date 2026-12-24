@@ -26,7 +26,7 @@ export function HaberListesi({ yol }: { yol: string }) {
       </div>
       {veri.haberler.length > 0 && <div className="mb-4"><div className="flex h-2 gap-0.5 overflow-hidden rounded-full" aria-hidden>{([["Pozitif", "bg-poz"], ["Nötr", "bg-notr"], ["Negatif", "bg-neg"]] as const).map(([e, c]) => <span key={e} className={c} style={{ width: `${(say(e) / n) * 100}%` }} />)}</div>
         <p className="mt-1 text-xs text-ikincil">Haber duygusu: ▲ {say("Pozitif")} pozitif · ■ {say("Nötr")} nötr · ▼ {say("Negatif")} negatif · {veri.elenen} içerik güven filtresinde elendi</p></div>}
-      {bozuk.length > 0 && <p className="mb-3 text-[13px]"><b className="text-notr">! </b>Şu anda ulaşılamayan kaynaklar: {bozuk.map((k) => k.ad).join(", ")}. Liste eksik olabilir.</p>}
+      {bozuk.length > 0 && <p className="mb-3 text-[13px]"><b className="text-notr">! </b>Şu anda ulaşılamayan kaynaklar: {bozuk.map((k) => k.ad).join(", ")}. Liste eksik olabilir.{bozuk.some((k) => k.ad === "SEC EDGAR") && " SEC, isteklerde iletişim bilgisi ister: .env dosyasındaki SEC_USER_AGENT alanına adınızı ve e-posta adresinizi yazın."}</p>}
       {!l.length ? <Bos>Bu ölçütlere uyan güvenilir haber bulunamadı.</Bos> :
         <ul className="divide-y divide-cizgi">{l.map((h) => (
           <li key={h.url + h.baslik} className="py-3.5 first:pt-0 last:pb-0" data-testid="haber">

@@ -4,7 +4,10 @@ import { Dagilim, Mini } from "@/components/grafikler";
 import { Baslik, Bos, Degisim, HaberRozet, Hata, Iskelet, Kart, Rozet } from "@/components/ortak";
 import { useApi } from "@/lib/api";
 import { isaretli, para, sayi, tarih, tarihSaat, ton } from "@/lib/bicim";
-import type { HaberPaketi, IzlemeSatir, Portfoy, Rapor, SeritOge } from "@/lib/tipler";
+import type { Haber, HaberPaketi, IzlemeSatir, Portfoy, Rapor, SeritOge } from "@/lib/tipler";
+
+/** Teyitli ve bilinen bir hisseyle ilgili haberler önce gelir; eşitlikte sıra (en yeni) korunur. */
+const onem = (h: Haber) => (h.teyitli ? 2 : 0) + (h.semboller?.length ? 1 : 0);
 
 export default function Panel() {
   const serit = useApi<SeritOge[]>("piyasa");
@@ -41,7 +44,7 @@ export default function Panel() {
       </div>
       <Kart baslik="Öne Çıkan Güvenilir Haberler" sag={<Link className="bag text-[13px]" href="/haberler">Tüm haberler →</Link>}>
         {haber.hata ? <Hata metin={haber.hata} tekrar={haber.yenile} /> : !haber.veri ? <Iskelet h={44} n={3} /> : !haber.veri.haberler.length ? <p className="text-ikincil">Şu anda güvenilir kaynaklardan haber alınamadı.</p> :
-          <ul className="divide-y divide-cizgi">{haber.veri.haberler.slice(0, 6).map((h) => <li key={h.url + h.baslik} className="flex flex-wrap items-center justify-between gap-2 py-2.5"><a href={h.url} target="_blank" rel="noopener noreferrer" className="min-w-0 no-underline hover:underline">{h.baslik}<span className="block text-xs text-ikincil">{h.kaynak} · {tarihSaat(h.zaman)}</span></a><HaberRozet r={h.rozet} /></li>)}</ul>}
+          <ul className="divide-y divide-cizgi">{[...haber.veri.haberler].sort((a, b) => onem(b) - onem(a)).slice(0, 6).map((h) => <li key={h.url + h.baslik} className="flex flex-wrap items-center justify-between gap-2 py-2.5"><a href={h.url} target="_blank" rel="noopener noreferrer" className="min-w-0 no-underline hover:underline">{h.baslik}<span className="block text-xs text-ikincil">{h.kaynak} · {tarihSaat(h.zaman)}</span></a><HaberRozet r={h.rozet} /></li>)}</ul>}
       </Kart>
 
     </div>

@@ -15,7 +15,7 @@ export function GrafikSekmesi({ a }: { a: Analiz }) {
   const [paneller, setPaneller] = useState(["rsi"]);
   const [ek, setEk] = useState({ seviye: true, plan: false, haber: true });
   const { veri, hata, yukleniyor, yenile } = useApi<GrafikVeri>(`hisse/${encodeURIComponent(a.sembol)}/grafik?dilim=${dilim}&para=${pb}`);
-  const haberler = useMemo(() => (ek.haber ? a.haber.haberler : null), [ek.haber, a]);
+  const haberler = useMemo(() => (ek.haber ? a.haber.haberler.filter((h) => !h.rutin) : null), [ek.haber, a]);
   const cevir = (l: string[], set: (x: string[]) => void, k: string) => set(l.includes(k) ? l.filter((x) => x !== k) : [...l, k]);
   const kutu = (k: string, ad: string, terim: string | null, acik: boolean, tikla: () => void, renk?: string) => (
     <label key={k} className="flex cursor-pointer items-center gap-1.5 whitespace-nowrap text-[13px]"><input type="checkbox" checked={acik} onChange={tikla} className="accent-[var(--accent-brand)]" />

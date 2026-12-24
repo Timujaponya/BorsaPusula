@@ -57,10 +57,30 @@ class YFinanceSaglayici(VeriSaglayici):
             log.warning("Yahoo temel %s hatası: %s", kod, e)
             raise VeriKaynagiHatasi("Finansal tablo kaynağına şu anda ulaşılamıyor.") from e
         sonuc = {ic: info.get(dis) for dis, ic in _ALANLAR.items()}
+        if (favok := self._favok(t)) is not None and (ciro := info.get("totalRevenue")) and favok < ciro:
+            sonuc |= {"favok": favok, "favok_marji": favok / ciro, "fd_favok_ham": None}
         sonuc["yillik"] = self._yillik(t)
         sonuc["temettuler"] = self._temettuler(t)
         sonuc["bilanco_tarihleri"], sonuc["temettu_tarihi"] = self._takvim(t)
         return sonuc
+
+    @staticmethod
+    def _favok(t) -> float | None:
+        """Son dört çeyreğin esas faaliyet kârı + amortismanı.
+
+        Yahoo'nun hazır FAVÖK alanı BIST şirketlerinde amortismanın bir bölümünü dışarıda bırakabiliyor.
+        Dört ardışık çeyreğin tamamı yoksa None döner ve Yahoo'nun alanı kullanılır.
+        """
+        try:
+            tablo = t.quarterly_income_stmt
+            q = tablo.loc[["Operating Income", "Normalized EBITDA", "EBIT"]].T.sort_index().iloc[-4:].astype(float)
+            if len(q) < 4 or q.isna().any(axis=None) or not 260 <= (q.index[-1] - q.index[0]).days <= 290:
+                return None
+            amortisman = q["Normalized EBITDA"] - q["EBIT"]
+            return float((q["Operating Income"] + amortisman).sum()) if (amortisman >= 0).all() else None
+        except Exception as e:
+            log.info("Çeyreklik FAVÖK hesaplanamadı: %s", e)
+            return None
 
     @staticmethod
     def _yillik(t) -> list[dict]:
