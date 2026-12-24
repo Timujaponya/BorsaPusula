@@ -1,0 +1,57 @@
+{% import 'makrolar.html' as m %}<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>{{ baslik }}</title>
+<style>
+{{ yazi_css }}
+@page { size: 210mm 297mm; margin: 0; }
+* { box-sizing: border-box; margin: 0; }
+:root { --ink:#0F172A; --ink2:#475569; --brand:#1E3A8A; --line:#E2E8F0; --surf:#F8FAFC; --poz:#047857; --not:#B45309; --neg:#B91C1C; }
+body { font: 400 9pt/1.42 Inter, system-ui, sans-serif; color: var(--ink); background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.sayfa { position: relative; width: 210mm; height: 297mm; padding: 16mm 14mm; overflow: hidden; break-after: page; }
+.sayfa:last-child { break-after: auto; }
+.govde { height: 265mm; display: flex; flex-direction: column; gap: 3.6mm; }
+.ust { position: absolute; top: 7mm; left: 14mm; right: 14mm; display: flex; justify-content: space-between; font-size: 7.5pt; color: var(--ink2); border-bottom: .3mm solid var(--brand); padding-bottom: 1.2mm; }
+.ust b { color: var(--brand); }
+.alt { position: absolute; bottom: 6mm; left: 14mm; right: 14mm; display: flex; justify-content: space-between; gap: 6mm; font-size: 7pt; line-height: 1.3; color: var(--ink2); border-top: .2mm solid var(--line); padding-top: 1.2mm; }
+.alt span:last-child { white-space: nowrap; font-weight: 600; color: var(--ink); }
+.demo { position: absolute; z-index: 5; top: 130mm; left: 0; right: 0; text-align: center; transform: rotate(-28deg); font-size: 34pt; font-weight: 700; color: #B91C1C; opacity: .13; pointer-events: none; }
+h1 { font-size: 20pt; line-height: 1.15; font-weight: 700; letter-spacing: -.01em; }
+h2 { font-size: 12pt; font-weight: 600; color: var(--brand); break-after: avoid; }
+h3 { font-size: 9.5pt; font-weight: 600; margin-bottom: 1.2mm; break-after: avoid; }
+.not { font-size: 7.5pt; color: var(--ink2); line-height: 1.4; }
+.kapak { background: var(--brand); color: #fff; margin: -16mm -14mm 0; padding: 11mm 14mm 6mm; display: flex; justify-content: space-between; align-items: flex-end; }
+.kapak .k { font-size: 8pt; opacity: .85; }
+.kapak .fiyat { text-align: right; }
+.kapak .fiyat b { display: block; font: 700 21pt/1.15 "JetBrains Mono"; }
+.s { font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; font-weight: 500; }
+.kutu { border: .25mm solid var(--line); border-radius: 2mm; padding: 3mm 3.5mm; break-inside: avoid; background: #fff; }
+.iz { display: grid; gap: 3.2mm; } .iz2 { grid-template-columns: 1fr 1fr; } .iz3 { grid-template-columns: repeat(3,1fr); } .iz4 { grid-template-columns: repeat(4,1fr); }
+.poz { color: var(--poz); } .neg { color: var(--neg); } .notr { color: var(--not); } .yok { color: var(--ink2); }
+.karar { display: grid; grid-template-columns: 62mm 1fr; gap: 4mm; border-radius: 2.5mm; padding: 4mm; border: .5mm solid; }
+.karar.poz { background: #ECFDF5; border-color: #047857; } .karar.neg { background: #FEF2F2; border-color: #B91C1C; } .karar.notr { background: #FFFBEB; border-color: #B45309; }
+.karar .durum { font-size: 10pt; font-weight: 600; } .karar .buyuk { font-size: 27pt; font-weight: 700; line-height: 1.1; white-space: nowrap; }
+.karar .buyuk.uzun { font-size: 21pt; }
+.sutun { background: #fff; border: .25mm solid var(--line); border-radius: 1.6mm; padding: 2.2mm 2.6mm; }
+.sutun .ad { font-size: 7.6pt; color: var(--ink2); font-weight: 600; display: flex; justify-content: space-between; }
+.sutun .sonuc { font-weight: 700; font-size: 10pt; display: flex; justify-content: space-between; align-items: baseline; }
+.cubuk { height: 1.4mm; background: var(--line); border-radius: 1mm; margin-top: 1mm; } .cubuk i { display: block; height: 100%; border-radius: 1mm; background: currentColor; }
+ul.maddeler { list-style: none; padding: 0; display: grid; gap: 1.4mm; } ul.maddeler li { padding-left: 5mm; position: relative; font-size: 9pt; }
+ul.maddeler li::before { position: absolute; left: 0; font: 700 11pt/1.15 "JetBrains Mono"; } ul.arti li::before { content: "+"; color: var(--poz); } ul.eksi li::before { content: "-"; color: var(--neg); }
+table { width: 100%; border-collapse: collapse; font-size: 8.2pt; } thead { display: table-header-group; } tr { break-inside: avoid; }
+th { text-align: left; font-weight: 600; font-size: 7.4pt; color: var(--ink2); border-bottom: .3mm solid var(--brand); padding: 1mm 1.4mm; vertical-align: bottom; }
+td { padding: .95mm 1.4mm; border-bottom: .2mm solid var(--line); } tbody tr:nth-child(even) td { background: var(--surf); }
+.r { text-align: right; } .c { text-align: center; } td.r { font-family: "JetBrains Mono"; font-weight: 500; white-space: nowrap; }
+tr.vurgu td { background: #EFF6FF !important; font-weight: 700; } .sikisik td { padding: .62mm 1.2mm; font-size: 7.7pt; } .sikisik th { padding: .7mm 1.2mm; }
+.rozet { display: inline-block; font-size: 6.8pt; font-weight: 700; line-height: 1; padding: .8mm 1.4mm; border-radius: 1mm; border: .2mm solid currentColor; white-space: nowrap; }
+.isi td { text-align: center; font: 500 7pt "JetBrains Mono"; padding: 1.35mm .2mm; border: .3mm solid #fff; } .isi th { text-align: center; padding: .8mm .2mm; } .isi td.y { font-weight: 700; }
+.lejant { display: flex; flex-wrap: wrap; gap: 1mm 4mm; font-size: 7.4pt; color: var(--ink2); } .lejant i { display: inline-block; width: 5mm; height: 0; border-top: .6mm solid; vertical-align: middle; margin-right: 1mm; }
+.kpi .ad { font-size: 7.4pt; color: var(--ink2); } .kpi .d { font: 700 12.5pt/1.3 "JetBrains Mono"; white-space: nowrap; }
+.ai { border-left: 1mm solid #7C3AED; background: #FAF5FF; } .haber { padding: 1.5mm 0; border-bottom: .2mm solid var(--line); break-inside: avoid; } .haber b { font-weight: 600; font-size: 8.8pt; }
+.itme { margin-top: auto; }
+</style></head><body>
+{% for icerik in sayfalar %}<section class="sayfa">
+{% if veri.demo %}<div class="demo">DEMO VERİ · GERÇEK DEĞİL</div>{% endif %}
+{% if not loop.first %}<div class="ust"><span><b>BorsaPusula</b> · {{ rapor_adi }}</span><span>{{ ust_sag }} · {{ uretim|tarih }}</span></div>{% endif %}
+<div class="govde">{{ icerik }}</div>
+<div class="alt"><span>{{ yasal }} Veri: {{ veri.kaynak }} · {{ veri.gecikme }} · {{ uretim|tarih_saat }}</span><span>Sayfa {{ loop.index }} / {{ sayfalar|length }}</span></div>
+</section>{% endfor %}
+</body></html>

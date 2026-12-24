@@ -1,0 +1,57 @@
+{% macro ton(x) %}{{ 'yok' if x is none else 'poz' if x > 0 else 'neg' if x < 0 else 'notr' }}{% endmacro %}
+{% macro yz(x, ond=2) %}<span class="s {{ ton(x) }}">{{ x|yuzde(True, ond) }}</span>{% endmacro %}
+{% macro degisim(x) %}{% if x is none %}—{% else %}{{ '▲' if x > 0 else '▼' if x < 0 else '■' }} {{ x|yuzde }}{% endif %}{% endmacro %}
+{% macro durum_sinif(d) %}{{ {'POZİTİF':'poz','NEGATİF':'neg'}.get(d,'notr') }}{% endmacro %}
+{% macro karar_sinif(k) %}{{ 'poz' if 'AL' in k else 'neg' if 'SAT' in k else 'yok' if k in ('VERİ YOK','—') else 'notr' }}{% endmacro %}
+{% macro rozet(k) %}<span class="rozet {{ karar_sinif(k) }}">{{ k }}</span>{% endmacro %}
+{% macro isik_sinif(i) %}{{ {'yesil':'poz','kirmizi':'neg','sari':'notr'}.get(i,'yok') }}{% endmacro %}
+{% macro isik_ok(i) %}{{ {'yesil':'▲','kirmizi':'▼','sari':'■'}.get(i,'') }}{% endmacro %}
+
+{% macro kapak(a, alt) %}
+<div class="kapak"><div><div class="k">BorsaPusula · {{ alt }}</div><h1>{{ a.kisa }}</h1><div>{{ a.ad }}</div>
+<div class="k">{{ 'Borsa İstanbul' if a.piyasa == 'BIST' else 'ABD borsaları' }} · {{ a.sektor }} · {{ a.veri.gecikme }}</div></div>
+<div class="fiyat"><b>{{ a.fiyat|para(a.para_birimi) }}</b><span class="s">{{ degisim(a.degisim) }}</span>
+<div class="k s">{{ a.fiyat_diger.fiyat|para(a.fiyat_diger.para_birimi) }} · 1 $ = {{ a.kur|para('TRY') }}</div><div class="k">Fiyat günü: {{ a.gun|tarih }}</div></div></div>
+{% endmacro %}
+
+{% macro karar_kutusu(a) %}{% set k = a.karar %}
+<div class="karar {{ durum_sinif(k.durum) }}"><div><div class="durum">Birleşik Sonuç: {{ k.durum }}</div>
+<div class="buyuk {{ 'uzun' if k.karar|length > 6 }}">{{ {'POZİTİF':'▲','NEGATİF':'▼'}.get(k.durum,'■') }} {{ k.karar }}</div>
+<div><span class="s" style="font-size:15pt;font-weight:700">{{ k.puan if k.puan is not none else '—' }}</span><span class="s"> / 100 bileşik puan</span></div>
+<div class="not" style="margin-top:1mm">Sinyal günü: {{ a.sinyal_gunu|tarih }} kapanışı</div></div>
+<div class="iz iz2" style="gap:2mm">{% for s in k.sutunlar %}<div class="sutun {{ isik_sinif(s.isik) }}"><div class="ad"><span>{{ s.ad }}</span></div>
+<div class="sonuc"><span>{{ isik_ok(s.isik) }} {{ s.metin }}</span><span class="s">{{ s.puan if s.puan is not none else '—' }}</span></div>
+<div class="cubuk"><i style="width:{{ s.puan or 0 }}%"></i></div></div>{% endfor %}</div></div>
+{% for n in k.notlar %}<div class="not notr">! {{ n }}</div>{% endfor %}
+{% endmacro %}
+
+{% macro arti_eksi(a, n=5) %}
+<div class="iz iz2"><div class="kutu"><h3 class="poz">Artılar (+)</h3><ul class="maddeler arti">{% for x in a.artilar[:n] %}<li>{{ x.metin }}</li>{% else %}<li>Öne çıkan olumlu bir madde bulunmadı.</li>{% endfor %}</ul></div>
+<div class="kutu"><h3 class="neg">Eksiler (-)</h3><ul class="maddeler eksi">{% for x in a.eksiler[:n] %}<li>{{ x.metin }}</li>{% else %}<li>Öne çıkan olumsuz bir madde bulunmadı.</li>{% endfor %}</ul></div></div>
+{% endmacro %}
+
+{% macro ai_kutu(y) %}<div class="kutu ai"><h3>{{ 'Yapay Zeka Özeti' if y.kaynak == 'ai' else 'Özet Yorum' }}</h3><div>{{ y.ozet }}</div>
+{% if y.kaynak == 'ai' %}<div class="iz iz2" style="margin-top:1.5mm"><div><b class="poz">Boğa senaryosu</b><ul class="maddeler arti">{% for x in y.boga %}<li>{{ x }}</li>{% endfor %}</ul></div>
+<div><b class="neg">Ayı senaryosu</b><ul class="maddeler eksi">{% for x in y.ayi %}<li>{{ x }}</li>{% endfor %}</ul></div></div>
+<div class="not">Metin yapay zeka ile yazıldı; içindeki sayılar hesaplanmış verilerle otomatik karşılaştırıldı.</div>{% endif %}</div>{% endmacro %}
+
+{% macro plan(a) %}{% set p = a.plan %}<div class="kutu"><h3>ATR Tabanlı İşlem Planı</h3>{% if p %}
+<table><thead><tr><th>Seviye</th><th class="r">Fiyat</th><th class="r">Girişe göre</th><th>Dayanak</th></tr></thead><tbody>
+<tr><td>Giriş bölgesi</td><td class="r">{{ p.giris_alt|para(a.para_birimi) }} – {{ p.giris_ust|para(a.para_birimi) }}</td><td class="r">—</td><td>Son kapanış ve destek</td></tr>
+<tr><td>Stop-Loss</td><td class="r">{{ p.stop|para(a.para_birimi) }}</td><td class="r">{{ yz(p.stop_oran) }}</td><td>{{ p.stop_dayanak }}</td></tr>
+<tr><td>Hedef 1</td><td class="r">{{ p.hedef1|para(a.para_birimi) }}</td><td class="r">{{ yz(p.hedef1_oran) }}</td><td>{{ p.hedef1_dayanak }} · R/Ö {{ p.ro1|sayi(1) }}</td></tr>
+<tr><td>Hedef 2</td><td class="r">{{ p.hedef2|para(a.para_birimi) }}</td><td class="r">{{ yz(p.hedef2_oran) }}</td><td>R/Ö {{ p.ro2|sayi(1) }}</td></tr></tbody></table>
+<div class="not" style="margin-top:1mm">Günlük ortalama hareket (ATR 14): {{ p.atr|para(a.para_birimi) }} ({{ p.atr_oran|yuzde(False) }}). {% if a.karar.sade_karar != 'AL' %}<b class="notr">Birleşik sonuç AL değildir; seviyeler yalnızca izleme amaçlıdır.</b>{% endif %}</div>
+{% else %}<div class="not">Plan için yeterli fiyat geçmişi yok.</div>{% endif %}</div>{% endmacro %}
+
+{% macro lejant(ogeler) %}<div class="lejant">{% for ad, renk, stil in ogeler %}<span><i style="border-color:{{ renk }};border-top-style:{{ stil }}"></i>{{ ad }}</span>{% endfor %}</div>{% endmacro %}
+{% macro kpi(ad, deger, sinif='') %}<div class="kutu kpi"><div class="ad">{{ ad }}</div><div class="d {{ sinif }}">{{ deger }}</div></div>{% endmacro %}
+
+{% macro plan_kisa(a) %}{% set p = a.plan %}<div class="kutu"><h3>ATR Tabanlı İşlem Planı</h3>{% if p %}<table class="sikisik"><tbody>
+<tr><td>Giriş bölgesi</td><td class="r">{{ p.giris_alt|para(a.para_birimi) }} – {{ p.giris_ust|para(a.para_birimi) }}</td></tr>
+<tr><td>Stop-Loss</td><td class="r">{{ p.stop|para(a.para_birimi) }} ({{ yz(p.stop_oran, 1) }})</td></tr>
+<tr><td>Hedef 1</td><td class="r">{{ p.hedef1|para(a.para_birimi) }} ({{ yz(p.hedef1_oran, 1) }})</td></tr>
+<tr><td>Hedef 2</td><td class="r">{{ p.hedef2|para(a.para_birimi) }} ({{ yz(p.hedef2_oran, 1) }})</td></tr>
+<tr><td>Risk/Ödül (Hedef 1 / 2)</td><td class="r">{{ p.ro1|sayi(1) }} / {{ p.ro2|sayi(1) }}</td></tr></tbody></table>
+{% if a.karar.sade_karar != 'AL' %}<div class="not notr" style="margin-top:1mm">Birleşik sonuç AL değildir; seviyeler yalnızca izleme amaçlıdır.</div>{% endif %}
+{% else %}<div class="not">Plan için yeterli fiyat geçmişi yok.</div>{% endif %}</div>{% endmacro %}

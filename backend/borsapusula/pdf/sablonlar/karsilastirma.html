@@ -1,0 +1,21 @@
+{% import 'makrolar.html' as m %}
+{% macro satir(ad, l) %}<tr><td>{{ ad }}</td>{% for x in l %}<td class="r">{{ x }}</td>{% endfor %}</tr>{% endmacro %}
+{% macro k1(l, g, ozet) %}<div class="kapak"><div><div class="k">BorsaPusula · Karşılaştırmalı Rapor</div><h1>{{ l|map(attribute='kisa')|join(' · ') }}</h1><div>{{ l|length }} hissenin yan yana görünümü</div></div></div>
+<table><thead><tr><th>Hisse</th><th class="r">Fiyat</th><th class="r">Günlük</th><th class="c">Sonuç</th><th class="c">Karar</th><th class="r">Puan</th>{% for s in l[0].karar.sutunlar %}<th class="c">{{ s.ad }}</th>{% endfor %}</tr></thead><tbody>
+{% for a in l %}<tr><td><b>{{ a.kisa }}</b><br><span class="not">{{ a.ad }}</span></td><td class="r">{{ a.fiyat|para(a.para_birimi) }}</td><td class="r">{{ m.yz(a.degisim) }}</td><td class="c"><b class="{{ m.durum_sinif(a.karar.durum) }}">{{ a.karar.durum }}</b></td><td class="c">{{ m.rozet(a.karar.karar) }}</td><td class="r"><b>{{ a.karar.puan if a.karar.puan is not none else '—' }}</b></td>
+{% for s in a.karar.sutunlar %}<td class="c"><b class="{{ m.isik_sinif(s.isik) }}">{{ m.isik_ok(s.isik) }} {{ s.puan if s.puan is not none else '—' }}</b></td>{% endfor %}</tr>{% endfor %}</tbody></table>
+<div class="kutu"><h3>Son 1 yıl: 100 {{ g.birim }} yatırımın seyri</h3>{{ g.kiyas }}{{ m.lejant(g.lejant) }}{% if g.karisik %}<div class="not">Farklı para birimlerindeki hisseler adil kıyas için TL'ye çevrilmiştir.</div>{% endif %}</div>
+<div class="kutu ai"><h3>Kıyaslama özeti</h3>{% for c in ozet %}<div>{{ c }}</div>{% endfor %}</div>
+<div class="iz" style="grid-template-columns:repeat({{ [l|length,3]|min }},1fr)">{% for a in l %}<div class="kutu"><h3>{{ a.kisa }}</h3><ul class="maddeler arti">{% for x in a.artilar[:2] %}<li style="font-size:8pt">{{ x.metin }}</li>{% endfor %}</ul><ul class="maddeler eksi" style="margin-top:1.4mm">{% for x in a.eksiler[:2] %}<li style="font-size:8pt">{{ x.metin }}</li>{% endfor %}</ul></div>{% endfor %}</div>{% endmacro %}
+{% macro k2(l) %}<h2>Sinyal, Risk ve Temel Çarpan Matrisi</h2>
+<table><thead><tr><th>Teknik görünüm</th>{% for a in l %}<th class="r">{{ a.kisa }}</th>{% endfor %}</tr></thead><tbody>
+{% for d, ad in (('1h','1 saat'),('4h','4 saat'),('1D','Günlük'),('1W','Haftalık')) %}<tr><td>{{ ad }}</td>{% for a in l %}<td class="r">{{ m.rozet(a.sinyaller.matris[d].etiket) }}</td>{% endfor %}</tr>{% endfor %}</tbody></table>
+<table><thead><tr><th>Getiri (kendi para biriminde)</th>{% for a in l %}<th class="r">{{ a.kisa }}</th>{% endfor %}</tr></thead><tbody>
+{% for d, ad in (('1A','1 ay'),('3A','3 ay'),('6A','6 ay'),('YB','Yıl başından beri'),('1Y','1 yıl'),('3Y','3 yıl'),('5Y','5 yıl')) %}<tr><td>{{ ad }}</td>{% for a in l %}<td class="r">{{ m.yz(a.performans.getiriler[d]) }}</td>{% endfor %}</tr>{% endfor %}</tbody></table>
+<table><thead><tr><th>Risk</th>{% for a in l %}<th class="r">{{ a.kisa }}</th>{% endfor %}</tr></thead><tbody>
+<tr><td>Volatilite</td>{% for a in l %}<td class="r">{{ a.performans.metrikler.volatilite|yuzde(False,1) }}</td>{% endfor %}</tr><tr><td>Beta</td>{% for a in l %}<td class="r">{{ a.performans.metrikler.beta|sayi }}</td>{% endfor %}</tr>
+<tr><td>Sharpe</td>{% for a in l %}<td class="r">{{ a.performans.metrikler.sharpe|sayi }}</td>{% endfor %}</tr><tr><td>En büyük düşüş (5 yıl)</td>{% for a in l %}<td class="r">{{ (a.performans.metrikler.max_dusus or {}).get('oran')|yuzde(True,1) }}</td>{% endfor %}</tr></tbody></table>
+<table><thead><tr><th>Temel oranlar</th>{% for a in l %}<th class="r">{{ a.kisa }}</th>{% endfor %}</tr></thead><tbody>
+<tr class="vurgu"><td>Finansal Sağlık Karnesi</td>{% for a in l %}<td class="r">{{ a.temel.karne.puan|sayi(0) }}</td>{% endfor %}</tr><tr><td>Piyasa değeri</td>{% for a in l %}<td class="r">{{ a.temel.oranlar.piyasa_degeri|buyuk_para(a.para_birimi) }}</td>{% endfor %}</tr>
+{% for k in tanim %}<tr><td>{{ k.ad }}</td>{% for a in l %}{% set x = a.temel.karne.kalemler|selectattr('anahtar','equalto',k.anahtar)|list|first %}<td class="r">{{ x.metin if x else '—' }}</td>{% endfor %}</tr>{% endfor %}</tbody></table>
+<div class="not itme">BIST ve ABD hisselerinin karne puanları kendi piyasalarının eşiklerine göre hesaplanır. Beta, BIST hisselerinde BIST 100'e, ABD hisselerinde S&P 500'e göredir.</div>{% endmacro %}
