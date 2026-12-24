@@ -120,7 +120,7 @@ Her hisse için tüm indikatörler hesaplanır ve **TradingView tarzı 3'lü kon
 - **Strateji Backtest Laboratuvarı:**
   - Hazır stratejiler: *EMA 20/50 Kesişimi*, *RSI Aşırı Satım/Alım*, *MACD + Trend Filtresi*, *Supertrend Takibi*, *Bollinger Ortalama Dönüş* + kullanıcı tanımlı kural birleştirici.
   - Çıktılar: Toplam getiri vs. **Al-Tut (Buy & Hold)** farkı, işlem sayısı, kazanma oranı (*win-rate*), kâr faktörü (*profit factor*), ortalama kazanç/kayıp, bakiye eğrisi (*equity curve*).
-  - **Midas Maliyet Modeli:** ABD hisselerinde işlem başı sabit **\$1,50** komisyon, BIST hisselerinde yapılandırılabilir komisyon/kayma (*slippage*) oranı simülasyona doğrudan yansıtılır.
+  - **Midas Maliyet Modeli:** ABD hisselerinde işlem başı sabit **$1,50** komisyon, BIST hisselerinde yapılandırılabilir komisyon/kayma (*slippage*) oranı simülasyona doğrudan yansıtılır.
   - **Look-ahead Bias Koruması:** Sinyal mum kapanışında üretilir, işlem bir sonraki mum açılışında gerçekleştirilir.
 
 ### 4.4. Temel Analiz, Rakip Kıyaslama & Takvim
@@ -242,6 +242,6 @@ flowchart TD
 
 | Karar | Seçim | Gerekçe |
 |---|---|---|
-| **Proje Adı & Konumu** | **BorsaPusula** — `C:\Users\Timucin\Documents\borsa-pusula` | Mevcut `araclar` deposundan bağımsız, temiz kendi deposu; Türkçe ve kurumsal ürün kimliğine uygun |
+| **Proje Adı** | **BorsaPusula** | Mevcut `araclar` deposundan bağımsız, temiz kendi deposu; Türkçe ve kurumsal ürün kimliğine uygun |
 | **LLM Sağlayıcısı** | **Varsayılan: Gemini API** + modüler sağlayıcı arayüzü (OpenAI / Claude / yerel Ollama destekli) | Yüksek hız ve düşük maliyet; `.env` ile tek satırda sağlayıcı değiştirilebilir, API anahtarı yoksa PDF ve analiz kesintisiz çalışır |
 | **Planın PDF Çıktısı** | Uygulamanın kendi HTML→PDF motoruyla uyumlu şablonda **PDF olarak da dışa aktarılabilir** | Hem planlama dokümanı elde hazır bulunur hem de ilk PDF şablon testi yapılmış olur |

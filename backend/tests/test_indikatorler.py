@@ -29,7 +29,18 @@ def test_pandas_ta_ile_ayni(df):
     esit(i.rsi(c), ta.rsi(c, 14, talib=False), 250, 1e-4)
     esit(i.atr(df), ta.atr(h, l_, c, 14, talib=False), 250, 1e-4)
     esit(i.adx(df).adx, ta.adx(h, l_, c, 14, talib=False).iloc[:, 0], 320, 1e-3)
-    esit(i.supertrend(df).yon, ta.supertrend(h, l_, c, 10, 3).iloc[:, 1], 150)
+
+
+def test_supertrend_tradingview_kurallari(df):
+    """TradingView, kapanışı güncel bantla karşılaştırır (pandas-ta önceki bantla). Kuralların kendisi sınanır."""
+    s = i.supertrend(df).dropna()
+    c = df.close[s.index]
+    yuk = s.yon == 1
+    assert (c[yuk] >= s.cizgi[yuk]).all() and (c[~yuk] <= s.cizgi[~yuk]).all()
+    ayni = s.yon == s.yon.shift()
+    fark = s.cizgi.diff()
+    assert (fark[ayni & yuk] >= -1e-9).all() and (fark[ayni & ~yuk] <= 1e-9).all()  # iz süren çizgi geri gitmez
+    assert yuk.any() and (~yuk).any()
 
 
 def test_cci_tanimina_uyar(df):

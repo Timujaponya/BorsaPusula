@@ -98,10 +98,10 @@ Tüm web ve PDF grafiklerinde aynı indikatör her zaman aynı renkle çizilir (
 | Veri Türü | Kural | Doğru Örnek | Yanlış Örnek |
 |---|---|---|---|
 | **BIST Fiyatı** | Binlik `.`, ondalık `,`, sonda `₺` | `284,50 ₺` | `TRY 284.5` |
-| **ABD Fiyatı** | Başta `\$`, ondalık `,` (veya tutarlı `.` — uygulama genelinde tek standart: Türkçe `,`) | `\$189,45` | `189.45 USD` |
+| **ABD Fiyatı** | Başta `$`, ondalık `,` (veya tutarlı `.` — uygulama genelinde tek standart: Türkçe `,`) | `$189,45` | `189.45 USD` |
 | **Yüzde Değişim** | Her zaman işaretli, 2 ondalık | `+%12,40` / `-%3,15` | `12.4%` |
 | **Çarpanlar** | 1–2 ondalık + `x` | `F/K: 14,2x` | `14.23412` |
-| **Büyük Hacim / Değer** | Türkçe kısaltma (`Mn`, `Mr`, `Tr`) | `142,8 Mr ₺` / `\$2,84 Tr` | `142800000000` |
+| **Büyük Hacim / Değer** | Türkçe kısaltma (`Mn`, `Mr`, `Tr`) | `142,8 Mr ₺` / `$2,84 Tr` | `142800000000` |
 | **Tarih & Saat** | `GG.AA.YYYY SS:DD` + saat dilimi | `24.12.2026 14:30 TRT` | `12/24/26 2:30 PM` |
 | **Eksik / Hesaplanamayan Veri** | Asla `NaN`, `null`, `0` yazma | `—` (ve tooltip: *"Veri sağlanamadı"*) | `NaN` / `0,00` |
 
@@ -163,4 +163,4 @@ Tüm web ve PDF grafiklerinde aynı indikatör her zaman aynı renkle çizilir (
 
 ## 7. Onay ve Sonraki Adım
 
-Bu tasarım ve kural dokümanı ile [planlama_raporu.md](file:///C:/Users/Timucin/.gemini/antigravity/brain/5c3aaa3b-5018-4b2b-9d00-5d9c9b3b7ac8/planlama_raporu.md) birlikte geliştirme temelimizi oluşturuyor. Onaylamanızın ardından **Faz 1 (MVP)** kurulumuna geçebiliriz.
+Bu tasarım ve kural dokümanı ile [PLANLAMA.md](PLANLAMA.md) birlikte geliştirme temelimizi oluşturuyor. Onaylamanızın ardından **Faz 1 (MVP)** kurulumuna geçebiliriz.

@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+@custom-variant light (&:where([data-tema="aydinlik"], [data-tema="aydinlik"] *));
+
+@theme inline {
+  --color-zemin: var(--bg-canvas);
+  --color-kart: var(--bg-surface);
+  --color-ust: var(--bg-elevated);
+  --color-cizgi: var(--border-subtle);
+  --color-metin: var(--text-primary);
+  --color-ikincil: var(--text-secondary);
+  --color-soluk: var(--text-muted);
+  --color-eylem: var(--accent-brand);
+  --color-ai: var(--accent-ai);
+  --color-poz: var(--poz);
+  --color-notr: var(--notr);
+  --color-neg: var(--neg);
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+}
+
+:root {
+  color-scheme: dark;
+  --bg-canvas: #0B0F17; --bg-surface: #121826; --bg-elevated: #1A2234; --border-subtle: #243047;
+  --text-primary: #F1F5F9; --text-secondary: #94A3B8; --text-muted: #7C8BA3;
+  --accent-brand: #3B82F6; --accent-ai: #8B5CF6; --ai-metin: #A78BFA; --eylem-dolgu: #2563EB; --bag: #60A5FA;
+  --poz: #10B981; --notr: #F59E0B; --neg: #F87171;
+}
+:root[data-tema="aydinlik"] {
+  color-scheme: light;
+  --bg-canvas: #F1F5F9; --bg-surface: #FFFFFF; --bg-elevated: #E8EEF6; --border-subtle: #D5DDE8;
+  --text-primary: #0F172A; --text-secondary: #475569; --text-muted: #5B6B82;
+  --accent-brand: #2563EB; --accent-ai: #7C3AED; --ai-metin: #6D28D9; --bag: #1D4ED8;
+  --poz: #047857; --notr: #B45309; --neg: #B91C1C;
+}
+
+@layer base {
+  body { background: var(--bg-canvas); color: var(--text-primary); font: 400 14px/1.6 var(--font-sans); }
+  button, select, summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; opacity: .55; }
+  :focus-visible { outline: 2px solid var(--accent-brand); outline-offset: 2px; }
+  h1, h2, h3 { text-wrap: balance; }
+  a { color: inherit; }
+  .grid > * { min-width: 0; }
+}
+
+@layer components {
+  .kart { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 18px; min-width: 0; }
+  .baslik { font-size: 17px; font-weight: 600; line-height: 1.35; }
+  .s { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .dugme { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 8px; padding: 8px 14px; font-weight: 600; font-size: 13px; border: 1px solid var(--border-subtle); background: var(--bg-elevated); white-space: nowrap; text-decoration: none; }
+  .dugme:hover:not(:disabled) { border-color: var(--accent-brand); }
+  .dugme-ana { background: var(--eylem-dolgu); border-color: var(--eylem-dolgu); color: #fff; }
+  .girdi { background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 8px 10px; font-size: 13px; width: 100%; min-width: 0; color: inherit; }
+  .etiket { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
+  .rozet { display: inline-block; border: 1px solid currentColor; border-radius: 6px; padding: 2px 7px; font-size: 11px; font-weight: 700; line-height: 1.35; white-space: nowrap; text-align: center; }
+  .bag { color: var(--bag); font-weight: 600; text-decoration: none; } .bag:hover { text-decoration: underline; }
+  .tablo-kap { overflow-x: auto; }
+  .tablo { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .tablo th { text-align: left; font-size: 12px; font-weight: 600; color: var(--text-secondary); padding: 8px 10px; border-bottom: 1px solid var(--border-subtle); white-space: nowrap; background: var(--bg-surface); }
+  .tablo td { padding: 7px 10px; border-bottom: 1px solid var(--border-subtle); }
+  .tablo tbody tr:last-child td { border-bottom: 0; } .tablo tbody tr:hover td { background: var(--bg-elevated); }
+  .tablo .r { text-align: right; } .tablo td.r { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; } .tablo .c { text-align: center; }
+  .iskelet { background: var(--bg-elevated); border-radius: 8px; animation: nabiz 1.4s ease-in-out infinite; }
+}
+@keyframes nabiz { 50% { opacity: .5; } }
+@media (prefers-reduced-motion: reduce) { .iskelet { animation: none; } }
